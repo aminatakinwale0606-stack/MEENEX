@@ -1,0 +1,21 @@
+{
+
+  "name": "MEENEX Learning Centre",
+
+  "short_name": "MEENEX",
+
+  "description": "Learning platform for criminology, criminal justice, cybercrime and cybersecurity education.",
+
+  "start_url": "/",
+
+  "scope": "/",
+
+  "display": "standalone",
+
+  "background_color": "#f5f0e6",
+
+  "theme_color": "#0b3528",
+
+  "orientation": "portrait"
+
+}
