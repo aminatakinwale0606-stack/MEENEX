@@ -152,5 +152,171 @@ meenexSupabase.auth.getSession().then(({data,error})=>{
   if(error){authNotice('Could not check your session. Please refresh and try again.',true);return;}
   showStudentAccount(data.session?.user||null);
 });
+document.getElementById('meenexLoadCertificates').addEventListener('click', async function() {
 
+  const list = document.getElementById('meenexCertificatesList');
+
+  list.textContent = 'Loading your certificates...';
+
+  const { data: sessionData } = await meenexSupabase.auth.getSession();
+
+  const user = sessionData.session?.user;
+
+  if (!user) {
+
+    list.textContent = 'Please sign in to view your certificates.';
+
+    return;
+
+  }
+
+  const { data, error } = await meenexSupabase
+
+    .from('certificates')
+
+    .select('student_name, course_title, certificate_code, issued_at')
+
+    .eq('student_id', user.id)
+
+    .order('issued_at', { ascending: false });
+
+  if (error) {
+
+    list.textContent = 'Could not load certificates. Please try again.';
+
+    return;
+
+  }
+
+  if (!data || data.length === 0) {
+
+    list.textContent = 'You have not received any certificates yet.';
+
+    return;
+
+  }
+
+  list.innerHTML = '';
+
+  data.forEach(cert => {
+
+    const card = document.createElement('div');
+
+    card.className = 'account-box';
+
+    const title = document.createElement('h3');
+
+    title.textContent = cert.course_title;
+
+    const student = document.createElement('p');
+
+    student.textContent = 'Awarded to: ' + cert.student_name;
+
+    const code = document.createElement('p');
+
+    code.textContent = 'Certificate ID: ' + cert.certificate_code;
+
+    const button = document.createElement('button');
+
+    button.textContent = 'Download Certificate PDF';
+
+    button.className = 'auth-primary';
+
+    button.onclick = function() {
+
+      const printWindow = window.open('', '_blank');
+
+      if (!printWindow) {
+
+        alert('Please allow pop-ups to download your certificate.');
+
+        return;
+
+      }
+
+      printWindow.document.write(`
+
+        <html>
+
+        <head>
+
+          <title>MEENEX Certificate</title>
+
+          <style>
+
+            body { font-family: Georgia, serif; text-align: center; padding: 50px; }
+
+            .certificate { border: 10px double #0b3528; padding: 45px; }
+
+            h1 { color: #0b3528; font-size: 36px; }
+
+            h2 { font-size: 28px; }
+
+            p { font-size: 18px; }
+
+          </style>
+
+        </head>
+
+        <body>
+
+          <div class="certificate">
+
+            <h1>MEENEX</h1>
+
+            <h2>Certificate of Completion</h2>
+
+            <p>This certificate is proudly presented to</p>
+
+            <h2>${escapeCertificate(cert.student_name)}</h2>
+
+            <p>For successfully completing</p>
+
+            <h2>${escapeCertificate(cert.course_title)}</h2>
+
+            <p>Certificate ID: ${escapeCertificate(cert.certificate_code)}</p>
+
+            <p>Date issued: ${new Date(cert.issued_at).toLocaleDateString()}</p>
+
+            <p>Criminology • Criminal Justice • Cybersecurity</p>
+
+          </div>
+
+          <script>window.onload = () => window.print();<\/script>
+
+        </body>
+
+        </html>
+
+      `);
+
+      printWindow.document.close();
+
+    };
+
+    card.append(title, student, code, button);
+
+    list.appendChild(card);
+
+  });
+
+});
+
+function escapeCertificate(value) {
+
+  return String(value).replace(/[&<>"']/g, char => ({
+
+    '&': '&amp;',
+
+    '<': '&lt;',
+
+    '>': '&gt;',
+
+    '"': '&quot;',
+
+    "'": '&#39;'
+
+  })[char]);
+
+}
 </script></body></html>
